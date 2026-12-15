@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Officer Dashboard — SmartProcure{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h3 class="fw-bold mb-0">Procurement Officer Verification &amp; Queue Dashboard</h3>
+    <p class="text-muted small mb-0">Manage mandi counters, call virtual queue tokens, record weighment/quality grading, and disburse MSP payments.</p>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <label class="small fw-semibold text-nowrap">Active Centre:</label>
+    <select id="officerCentreSelect" class="form-select form-select-sm" style="min-width: 280px;"></select>
+  </div>
+</div>
+
+<!-- Centre KPIs + Counter Controls -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="sp-card sp-kpi-card p-3">
+      <div class="small text-muted">Active Queue Size</div>
+      <div class="sp-kpi-value" id="offQueueSize">-</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="sp-card sp-kpi-card p-3">
+      <div class="small text-muted">ML Predicted Wait</div>
+      <div class="sp-kpi-value" id="offPredWait">-</div>
+      <span id="offRiskBadge" class="badge mt-1">-</span>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="sp-card sp-kpi-card p-3">
+      <div class="small text-muted">Active Counters</div>
+      <div class="d-flex align-items-center gap-2 mt-1">
+        <input type="number" id="activeCountersInput" class="form-control form-control-sm" style="width: 72px;" min="1" max="12" />
+        <button id="updateCountersBtn" class="btn btn-sm btn-success">Update</button>
+      </div>
+      <div class="form-check form-switch mt-2 small">
+        <input class="form-check-input" type="checkbox" id="peakSeasonSwitch" />
+        <label class="form-check-label" for="peakSeasonSwitch">Peak Season Load</label>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="sp-card sp-kpi-card p-3">
+      <div class="small text-muted">Centre Procured / Capacity</div>
+      <div class="sp-kpi-value" id="offCapacity">-</div>
+    </div>
+  </div>
+</div>
+
+<!-- Live Queue Table -->
+<div class="sp-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h5 class="fw-bold mb-0"><i class="bi bi-list-ol text-success me-2"></i>Live Virtual Queue</h5>
+    <div class="d-flex gap-2">
+      <button id="callNextBtn" class="btn btn-warning btn-sm fw-semibold">
+        <i class="bi bi-megaphone me-1"></i>Call Next Waiting Token
+      </button>
+      <button id="refreshOfficerBtn" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-clockwise"></i> Refresh
+      </button>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Pos</th>
+          <th>Token</th>
+          <th>Farmer &amp; Village</th>
+          <th>Crop &amp; Qty</th>
+          <th>ML Wait / Risk</th>
+          <th>Status</th>
+          <th class="text-end">Officer Actions</th>
+        </tr>
+      </thead>
+      <tbody id="officerQueueBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Completed Procurements & MSP Payments -->
+<div class="sp-card p-4">
+  <h5 class="fw-bold mb-3"><i class="bi bi-cash-coin text-success me-2"></i>Completed Procurements &amp; MSP Payments</h5>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Token</th>
+          <th>Farmer</th>
+          <th>Crop</th>
+          <th>Weighed (Qtl)</th>
+          <th>Grade / Moisture</th>
+          <th>MSP Total</th>
+          <th>Payment Status</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody id="officerCompletedBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Weighment & Quality Verification Modal -->
+<div class="modal fade" id="verifyModal" tabindex="-1">
+  <div class="modal-dialog">
+    <form id="verifyForm" class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Verify Farmer, Weighment &amp; Quality</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body row g-3">
+        <input type="hidden" id="verTokenId" />
+        <div class="col-12">
+          <div class="p-2 rounded bg-light small" id="verSummary"></div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Weighed Quantity (Qtl)</label>
+          <input type="number" step="0.1" min="0.5" id="verWeighedQty" class="form-control" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Moisture (%)</label>
+          <input type="number" step="0.1" min="5" max="25" id="verMoisture" class="form-control" value="11.4" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Quality Grade</label>
+          <select id="verGrade" class="form-select">
+            <option value="A">Grade A (100% MSP)</option>
+            <option value="B">Grade B (96% MSP)</option>
+            <option value="C">Grade C (90% MSP)</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Payment Action</label>
+          <select id="verPayStatus" class="form-select">
+            <option value="INITIATED">Initiate DBT</option>
+            <option value="SETTLED">Settle Immediately</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-semibold">Verifying Officer Name</label>
+          <input type="text" id="verOfficerName" class="form-control" value="A. Sharma (Mandi Inspector)" required />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-success fw-semibold">Record Procurement &amp; Trigger Voice Alert</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/officer.js') }}"></script>
+{% endblock %}

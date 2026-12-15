@@ -1,0 +1,12 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+instance/
+*.db
+*.sqlite
+ml/artifacts/*.joblib
+static/tts_cache/*.mp3
+.pytest_cache/

@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}SmartProcure — Intelligent Agricultural Procurement Platform{% endblock %}
+
+{% block content %}
+<div class="sp-hero mb-4 shadow-sm">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <span class="badge bg-light text-dark fw-semibold mb-2 px-3 py-2">
+        <i class="bi bi-cpu-fill text-success me-1"></i>ML Queue Prediction &bull; Virtual Tokens &bull; Multilingual Voice
+      </span>
+      <h1 class="display-6 fw-bold mb-2">SMARTPROCURE</h1>
+      <p class="lead mb-3 opacity-90">
+        A Data-Driven Platform for Agricultural Procurement, Virtual Queue Management, Smart Centre Recommendation, and Multilingual Farmer Voice Assistance.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/farmer" class="btn btn-light btn-lg fw-semibold text-success">
+          <i class="bi bi-person-check-fill me-2"></i>Open Farmer Portal
+        </a>
+        <a href="/officer" class="btn btn-outline-light btn-lg fw-semibold">
+          <i class="bi bi-clipboard2-pulse me-2"></i>Officer Dashboard
+        </a>
+        <a href="/analytics" class="btn btn-warning btn-lg fw-semibold text-dark">
+          <i class="bi bi-bar-chart-line-fill me-2"></i>Analytics &amp; ML Models
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="bg-white text-dark rounded-4 p-3 shadow-sm">
+        <div class="small text-uppercase fw-bold text-muted mb-2">Live Procurement Snapshot</div>
+        <div class="row g-2 text-center">
+          <div class="col-6">
+            <div class="p-2 rounded bg-light">
+              <div class="fs-4 fw-bold text-success" id="ovCentres">-</div>
+              <div class="small text-muted">Active Mandis</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-2 rounded bg-light">
+              <div class="fs-4 fw-bold text-primary" id="ovQueue">-</div>
+              <div class="small text-muted">Farmers in Queue</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-2 rounded bg-light">
+              <div class="fs-4 fw-bold text-warning" id="ovQuintals">-</div>
+              <div class="small text-muted">Quintals Procured</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-2 rounded bg-light">
+              <div class="fs-4 fw-bold text-danger" id="ovMsp">-</div>
+              <div class="small text-muted">MSP Disbursed</div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-2 small text-muted text-center">
+          DB Mode: <code>{{ db_mode|upper }}</code> &bull; RF Wait R&sup2;: <strong id="ovR2">-</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 10-Step Proposed Workflow (Matches Slide 8) -->
+<div class="sp-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0"><i class="bi bi-diagram-3-fill text-success me-2"></i>Integrated 10-Step SmartProcure Workflow</h5>
+    <span class="small text-muted">End-to-end digital procurement &amp; queue intelligence</span>
+  </div>
+  <div class="row row-cols-2 row-cols-md-5 g-2">
+    <div class="col"><div class="sp-workflow-step"><span class="step-num">Step 1</span>Farmer Registration</div></div>
+    <div class="col"><div class="sp-workflow-step"><span class="step-num">Step 2</span>Crop &amp; Quantity Entry</div></div>
+    <div class="col"><div class="sp-workflow-step"><span class="step-num">Step 3</span>Centre Recommendation</div></div>
+    <div class="col"><div class="sp-workflow-step"><span class="step-num">Step 4</span>Slot / Token Booking</div></div>
+    <div class="col"><div class="sp-workflow-step"><span class="step-num">Step 5</span>Virtual Queue</div></div>
+    <div class="col"><div class="sp-workflow-step"><span class="step-num">Step 6</span>Waiting-Time Prediction</div></div>
+    <div class="col"><div class="sp-workflow-step"><span class="step-num">Step 7</span>Procurement Processing</div></div>
+    <div class="col"><div class="sp-workflow-step"><span class="step-num">Step 8</span>Status Tracking</div></div>
+    <div class="col"><div class="sp-workflow-step"><span class="step-num">Step 9</span>MSP Payment Status</div></div>
+    <div class="col"><div class="sp-workflow-step"><span class="step-num">Step 10</span>Multilingual Voice Alerts</div></div>
+  </div>
+</div>
+
+<!-- Live Centres + MSP Rates -->
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="sp-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-building-check text-success me-2"></i>Live Procurement Centre Status</h5>
+        <a href="/farmer" class="btn btn-sm btn-outline-success">Find Best Centre &rarr;</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Centre</th>
+              <th>District</th>
+              <th>Queue</th>
+              <th>Counters</th>
+              <th>ML Wait</th>
+              <th>Delay Risk</th>
+            </tr>
+          </thead>
+          <tbody id="overviewCentresBody">
+            <tr><td colspan="6" class="text-center text-muted py-4">Loading live centres...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="sp-card p-4 h-100">
+      <h5 class="fw-bold mb-3"><i class="bi bi-currency-rupee text-success me-2"></i>Reference MSP Rates (per Quintal)</h5>
+      <ul class="list-group list-group-flush">
+        {% for crop, rate in msp_rates.items() %}
+        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+          <span class="fw-medium">{{ crop }}</span>
+          <span class="badge text-bg-success fs-6">&#8377;{{ "%.0f"|format(rate) }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      <div class="mt-3 p-3 rounded bg-light small text-muted">
+        <i class="bi bi-info-circle me-1"></i>
+        Grade A receives 100% MSP; Grade B receives 96%; Grade C receives 90% upon officer weighment &amp; moisture check.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  try {
+    const [summaryRes, centresRes] = await Promise.all([
+      fetch("/api/analytics/summary"),
+      fetch("/api/centres"),
+    ]);
+    const summary = await summaryRes.json();
+    const centres = await centresRes.json();
+
+    document.getElementById("ovCentres").textContent = summary.kpis.total_centres;
+    document.getElementById("ovQueue").textContent = summary.kpis.active_queue_total;
+    document.getElementById("ovQuintals").textContent = summary.kpis.total_quintals_procured;
+    document.getElementById("ovMsp").textContent = "₹" + Math.round(summary.kpis.total_msp_disbursed_inr).toLocaleString("en-IN");
+    document.getElementById("ovR2").textContent = summary.ml_metrics?.regression?.r2_score ?? "-";
+
+    const tbody = document.getElementById("overviewCentresBody");
+    tbody.innerHTML = centres.map(c => `
+      <tr>
+        <td><strong>${c.name}</strong><div class="small text-muted">${c.code}</div></td>
+        <td>${c.district}</td>
+        <td><span class="badge text-bg-secondary">${c.active_queue_size} waiting</span></td>
+        <td>${c.active_counters} / ${c.total_counters}</td>
+        <td class="fw-semibold">${c.predicted_wait_minutes} min</td>
+        <td><span class="badge risk-badge-${c.delay_risk}">${c.delay_risk}</span></td>
+      </tr>
+    `).join("");
+  } catch (err) {
+    console.error(err);
+  }
+});
+</script>
+{% endblock %}

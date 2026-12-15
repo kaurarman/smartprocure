@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Farmer Portal — SmartProcure{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h3 class="fw-bold mb-0" data-i18n="portal_title">Farmer Procurement &amp; Virtual Queue Portal</h3>
+    <p class="text-muted mb-0 small" data-i18n="portal_sub">Register, get ML-based centre recommendations, book your virtual token, and listen to alerts in your language.</p>
+  </div>
+  <div class="sp-voice-box px-3 py-2 d-flex align-items-center gap-2">
+    <i class="bi bi-megaphone-fill text-success fs-5"></i>
+    <div class="small">
+      <div class="fw-semibold">Multilingual Voice Alert</div>
+      <div id="voiceTranscriptText" class="text-muted">Select a farmer or book a token to hear voice guidance.</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Left Column: Step 1 & Step 2 -->
+  <div class="col-lg-5">
+    <!-- Step 1: Farmer Profile / Registration -->
+    <div class="sp-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><span class="badge text-bg-success me-2">1</span><span data-i18n="step1">Farmer Login / Registration</span></h5>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label small fw-semibold" data-i18n="existing_farmer">Select Registered Farmer (Quick Demo)</label>
+        <select id="farmerSelect" class="form-select"></select>
+      </div>
+
+      <div class="accordion" id="regAccordion">
+        <div class="accordion-item border-0 bg-light rounded">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed bg-light fw-semibold py-2" type="button" data-bs-toggle="collapse" data-bs-target="#newFarmerCollapse">
+              + Register New Farmer
+            </button>
+          </h2>
+          <div id="newFarmerCollapse" class="accordion-collapse collapse">
+            <div class="accordion-body">
+              <form id="registerFarmerForm" class="row g-2">
+                <div class="col-md-6">
+                  <input type="text" class="form-control form-control-sm" name="name" placeholder="Farmer Name" required />
+                </div>
+                <div class="col-md-6">
+                  <input type="text" class="form-control form-control-sm" name="phone" placeholder="Mobile Number" required />
+                </div>
+                <div class="col-md-6">
+                  <input type="text" class="form-control form-control-sm" name="village" placeholder="Village" required />
+                </div>
+                <div class="col-md-6">
+                  <input type="text" class="form-control form-control-sm" name="district" placeholder="District (e.g. Indore)" value="Indore" required />
+                </div>
+                <div class="col-md-4">
+                  <select class="form-select form-select-sm" name="preferred_language">
+                    <option value="hi">Hindi</option>
+                    <option value="en">English</option>
+                    <option value="mr">Marathi</option>
+                    <option value="pa">Punjabi</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <input type="number" step="0.0001" class="form-control form-control-sm" name="lat" value="22.7650" placeholder="Latitude" />
+                </div>
+                <div class="col-md-4">
+                  <input type="number" step="0.0001" class="form-control form-control-sm" name="lng" value="75.8850" placeholder="Longitude" />
+                </div>
+                <div class="col-12">
+                  <button type="submit" class="btn btn-success btn-sm w-100 fw-semibold">Save Farmer Profile</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Crop, Quantity & Slot Preferences -->
+    <div class="sp-card p-4 mb-4">
+      <h5 class="fw-bold mb-3"><span class="badge text-bg-success me-2">2</span><span data-i18n="step2">Crop, Quantity &amp; Slot Entry</span></h5>
+      <form id="recommendForm" class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Crop Type</label>
+          <select id="cropType" class="form-select">
+            {% for crop in msp_rates.keys() %}
+            <option value="{{ crop }}">{{ crop }} (MSP ₹{{ "%.0f"|format(msp_rates[crop]) }}/qtl)</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Quantity (Quintals)</label>
+          <input type="number" id="cropQty" class="form-control" value="24" min="1" max="500" step="0.5" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Preferred Slot Date</label>
+          <input type="date" id="slotDate" class="form-control" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Slot Window</label>
+          <select id="slotWindow" class="form-select">
+            <option>08:00 AM - 10:00 AM</option>
+            <option selected>10:00 AM - 12:00 PM</option>
+            <option>12:00 PM - 02:00 PM</option>
+            <option>02:00 PM - 04:00 PM</option>
+            <option>04:00 PM - 06:00 PM</option>
+          </select>
+        </div>
+        <div class="col-12 d-flex gap-2">
+          <button type="submit" class="btn btn-success fw-semibold flex-grow-1">
+            <i class="bi bi-stars me-1"></i>Find Smart Centre Recommendation
+          </button>
+          <button type="button" id="speakRecBtn" class="btn btn-outline-success" title="Speak Recommendation">
+            <i class="bi bi-volume-up-fill"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Step 8 & 9: Token & MSP Payment Tracker -->
+    <div class="sp-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><span class="badge text-bg-success me-2">4</span><span data-i18n="step4">Live Token &amp; Payment Tracker</span></h5>
+        <button id="refreshTokensBtn" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-clockwise"></i></button>
+      </div>
+      <div class="input-group input-group-sm mb-3">
+        <input type="text" id="tokenSearchInput" class="form-control" placeholder="Search token e.g. IND-01-101" />
+        <button id="tokenSearchBtn" class="btn btn-outline-success" type="button">Track</button>
+      </div>
+      <div id="activeTokenPanel" class="mb-3">
+        <div class="text-muted small">Select or book a token to view live queue &amp; MSP status.</div>
+      </div>
+      <h6 class="fw-bold small text-uppercase text-muted">Farmer's Recent Tokens</h6>
+      <div id="farmerTokensList" class="list-group list-group-flush small"></div>
+    </div>
+  </div>
+
+  <!-- Right Column: Step 3 Map + Ranked Centres -->
+  <div class="col-lg-7">
+    <div class="sp-card p-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+        <h5 class="fw-bold mb-0"><span class="badge text-bg-success me-2">3</span><span data-i18n="step3">Smart Centre Recommendation &amp; Map</span></h5>
+        <div class="small">
+          <span class="badge risk-badge-Low me-1">Low Risk</span>
+          <span class="badge risk-badge-Medium me-1">Medium Risk</span>
+          <span class="badge risk-badge-High">High Risk</span>
+        </div>
+      </div>
+      <div id="centreMap" class="mb-3"></div>
+      <div id="recommendationsList" class="d-flex flex-column gap-3">
+        <div class="text-center text-muted py-4">Calculating ML recommendations...</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/farmer.js') }}"></script>
+{% endblock %}
