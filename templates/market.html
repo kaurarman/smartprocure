@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market Intelligence | SmartProcure</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f7f5;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #123c2c;
+        }
+
+        .navbar-brand, .nav-link {
+            color: white !important;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #123c2c, #24744e);
+            color: white;
+            padding: 35px;
+            border-radius: 16px;
+            margin-top: 25px;
+        }
+
+        .stat-card {
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            padding: 20px;
+            height: 100%;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #176b45;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .table thead {
+            background: #e8f1eb;
+        }
+
+        .price {
+            font-weight: 600;
+            color: #176b45;
+        }
+
+        .loading {
+            color: #777;
+            text-align: center;
+            padding: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">🌾 SmartProcure</a>
+
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="/">Home</a>
+            <a class="nav-link" href="/farmer">Farmer</a>
+            <a class="nav-link" href="/officer">Officer</a>
+            <a class="nav-link active" href="/market">Market Intelligence</a>
+            <a class="nav-link" href="/analytics">Analytics</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container pb-5">
+
+    <section class="hero">
+        <h2 class="fw-bold">Agricultural Market Intelligence</h2>
+        <p class="mb-0">
+            Explore commodity prices and compare agricultural markets
+            using market data.
+        </p>
+        <small id="dataDate" class="text-white-50"></small>
+    </section>
+
+    <!-- Statistics -->
+    <div class="row g-3 mt-3">
+
+        <div class="col-md-3 col-6">
+            <div class="card stat-card">
+                <div class="text-secondary">Total Records</div>
+                <div class="stat-value" id="totalRecords">--</div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="card stat-card">
+                <div class="text-secondary">States</div>
+                <div class="stat-value" id="totalStates">--</div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="card stat-card">
+                <div class="text-secondary">Markets</div>
+                <div class="stat-value" id="totalMarkets">--</div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="card stat-card">
+                <div class="text-secondary">Commodities</div>
+                <div class="stat-value" id="totalCommodities">--</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Filters -->
+    <div class="content-card mt-4">
+        <h5 class="fw-bold mb-3">Explore Market Prices</h5>
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <label class="form-label">State</label>
+                <select id="stateFilter" class="form-select">
+                    <option value="">All States</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Commodity</label>
+                <select id="commodityFilter" class="form-select">
+                    <option value="">All Commodities</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">District</label>
+                <input id="districtFilter" class="form-control"
+                       placeholder="Enter district name">
+            </div>
+
+            <div class="col-12">
+                <button class="btn btn-success" onclick="loadMarketData()">
+                    Apply Filters
+                </button>
+                <button class="btn btn-outline-secondary"
+                        onclick="resetFilters()">
+                    Reset
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Price Table -->
+    <div class="content-card mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Market Price Records</h5>
+            <span id="recordCount" class="text-secondary small"></span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>State</th>
+                        <th>District</th>
+                        <th>Market</th>
+                        <th>Commodity</th>
+                        <th>Variety</th>
+                        <th>Min Price (₹/Qtl)</th>
+                        <th>Max Price (₹/Qtl)</th>
+                        <th>Modal Price (₹/Qtl)</th>
+                    </tr>
+                </thead>
+                <tbody id="marketTableBody">
+                    <tr>
+                        <td colspan="8" class="loading">
+                            Loading market data...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center">
+            <button class="btn btn-outline-success btn-sm"
+                    id="previousBtn" onclick="changePage(-1)">
+                Previous
+            </button>
+
+            <span id="pageInfo" class="small text-secondary"></span>
+
+            <button class="btn btn-outline-success btn-sm"
+                    id="nextBtn" onclick="changePage(1)">
+                Next
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const PAGE_SIZE = 100;
+    let currentPage = 0;
+    let totalRecords = 0;
+
+    async function loadSummary() {
+        try {
+            const response = await fetch("/api/market/summary");
+            if (!response.ok) throw new Error("Summary API failed");
+
+            const data = await response.json();
+
+            document.getElementById("totalRecords").textContent =
+                Number(data.total_records).toLocaleString("en-IN");
+
+            document.getElementById("totalStates").textContent = data.states;
+            document.getElementById("totalMarkets").textContent = data.markets;
+            document.getElementById("totalCommodities").textContent =
+                data.commodities;
+
+            document.getElementById("dataDate").textContent =
+                "Dataset date: " + data.arrival_date;
+
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    async function loadMarketData() {
+        const state = document.getElementById("stateFilter").value;
+        const commodity = document.getElementById("commodityFilter").value;
+        const district = document.getElementById("districtFilter").value.trim();
+
+        const params = new URLSearchParams({
+            limit: PAGE_SIZE,
+            offset: currentPage * PAGE_SIZE
+        });
+
+        if (state) params.append("state", state);
+        if (commodity) params.append("commodity", commodity);
+        if (district) params.append("district", district);
+
+        const tbody = document.getElementById("marketTableBody");
+        tbody.innerHTML =
+            '<tr><td colspan="8" class="loading">Loading...</td></tr>';
+
+        try {
+            const response = await fetch("/api/market-data?" + params);
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to load market data");
+            }
+
+            totalRecords = data.total_matching_records;
+
+            document.getElementById("recordCount").textContent =
+                totalRecords.toLocaleString("en-IN") + " records found";
+
+            tbody.innerHTML = "";
+
+            if (!data.records.length) {
+                tbody.innerHTML =
+                    '<tr><td colspan="8" class="text-center py-4">No records found.</td></tr>';
+            }
+
+            data.records.forEach(record => {
+                const row = document.createElement("tr");
+
+                const values = [
+                    record.state,
+                    record.district,
+                    record.market,
+                    record.commodity,
+                    record.variety,
+                    "₹" + Number(record.min_price).toLocaleString("en-IN"),
+                    "₹" + Number(record.max_price).toLocaleString("en-IN"),
+                    "₹" + Number(record.modal_price).toLocaleString("en-IN")
+                ];
+
+                values.forEach((value, index) => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    if (index === 7) cell.className = "price";
+                    row.appendChild(cell);
+                });
+
+                tbody.appendChild(row);
+            });
+
+            const totalPages = Math.ceil(totalRecords / PAGE_SIZE);
+
+            document.getElementById("pageInfo").textContent =
+                totalPages ? `Page ${currentPage + 1} of ${totalPages}` : "Page 0 of 0";
+
+            document.getElementById("previousBtn").disabled =
+                currentPage === 0;
+
+            document.getElementById("nextBtn").disabled =
+                currentPage + 1 >= totalPages;
+
+        } catch (error) {
+            tbody.innerHTML =
+                '<tr><td colspan="8" class="text-danger text-center py-4"></td></tr>';
+            tbody.querySelector("td").textContent = error.message;
+        }
+    }
+
+    function changePage(direction) {
+        currentPage = Math.max(0, currentPage + direction);
+        loadMarketData();
+    }
+
+    function resetFilters() {
+        document.getElementById("stateFilter").value = "";
+        document.getElementById("commodityFilter").value = "";
+        document.getElementById("districtFilter").value = "";
+        currentPage = 0;
+        loadMarketData();
+    }
+
+    async function loadFilters() {
+        try {
+            const response = await fetch("/api/market-data?limit=500");
+            if (!response.ok) throw new Error("Unable to load filters");
+
+            const data = await response.json();
+
+            const states = [...new Set(data.records.map(r => r.state))].sort();
+            const commodities = [...new Set(data.records.map(r => r.commodity))].sort();
+
+            const stateSelect = document.getElementById("stateFilter");
+            const commoditySelect = document.getElementById("commodityFilter");
+
+            states.forEach(state => {
+                const option = document.createElement("option");
+                option.value = state;
+                option.textContent = state;
+                stateSelect.appendChild(option);
+            });
+
+            commodities.forEach(commodity => {
+                const option = document.createElement("option");
+                option.value = commodity;
+                option.textContent = commodity;
+                commoditySelect.appendChild(option);
+            });
+
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    document.getElementById("stateFilter").addEventListener("change", () => {
+        currentPage = 0;
+    });
+
+    document.getElementById("commodityFilter").addEventListener("change", () => {
+        currentPage = 0;
+    });
+
+    loadSummary();
+    loadFilters();
+    loadMarketData();
+</script>
+
+</body>
+</html>
