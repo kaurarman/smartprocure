@@ -339,25 +339,25 @@
 
     async function loadFilters() {
         try {
-            const response = await fetch("/api/market-data?limit=500");
-            if (!response.ok) throw new Error("Unable to load filters");
+            const response = await fetch("/api/market/filter-options");
+
+            if (!response.ok) {
+                throw new Error("Unable to load filter options");
+            }
 
             const data = await response.json();
-
-            const states = [...new Set(data.records.map(r => r.state))].sort();
-            const commodities = [...new Set(data.records.map(r => r.commodity))].sort();
 
             const stateSelect = document.getElementById("stateFilter");
             const commoditySelect = document.getElementById("commodityFilter");
 
-            states.forEach(state => {
+            data.states.forEach(state => {
                 const option = document.createElement("option");
                 option.value = state;
                 option.textContent = state;
                 stateSelect.appendChild(option);
             });
 
-            commodities.forEach(commodity => {
+            data.commodities.forEach(commodity => {
                 const option = document.createElement("option");
                 option.value = commodity;
                 option.textContent = commodity;
@@ -365,9 +365,10 @@
             });
 
         } catch (error) {
-            console.error(error);
+            console.error("Filter loading error:", error);
         }
     }
+
 
     document.getElementById("stateFilter").addEventListener("change", () => {
         currentPage = 0;
