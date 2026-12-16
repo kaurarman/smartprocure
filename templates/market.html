@@ -509,6 +509,15 @@ data.commodities.forEach(item => {
     option.value = item;
     option.textContent = item;
     analysisSelect.appendChild(option);
+    comparisonSelect.innerHTML =
+    '<option value="">Choose a commodity</option>';
+
+data.commodities.forEach(item => {
+    const option = document.createElement("option");
+    option.value = item;
+    option.textContent = item;
+    comparisonSelect.appendChild(option);
+});
 });
         
 
