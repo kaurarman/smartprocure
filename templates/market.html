@@ -345,7 +345,95 @@ async function analyzeCommodity() {
         resultDiv.appendChild(message);
     }
 }
+    async function compareMarkets() {
+    const commodity = document.getElementById("comparisonCommodity").value;
+    const container = document.getElementById("marketComparison");
 
+    if (!commodity) {
+        alert("Please select a commodity first.");
+        return;
+    }
+
+    container.innerHTML = "<p>Comparing market prices...</p>";
+
+    try {
+        const response = await fetch(
+            `/api/market-data/compare/${encodeURIComponent(commodity)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            container.innerHTML = `<p class="text-danger">${data.error || "Comparison failed."}</p>`;
+            return;
+        }
+
+        const lowest = data.lowest_price;
+        const highest = data.highest_price;
+
+        container.innerHTML = `
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="content-card">
+                        <h6 class="text-success">Lowest Modal Price</h6>
+                        <h3>₹${Number(lowest.modal_price).toLocaleString("en-IN")}</h3>
+                        <p class="mb-0">${lowest.market}, ${lowest.district}, ${lowest.state}</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="content-card">
+                        <h6 class="text-danger">Highest Modal Price</h6>
+                        <h3>₹${Number(highest.modal_price).toLocaleString("en-IN")}</h3>
+                        <p class="mb-0">${highest.market}, ${highest.district}, ${highest.state}</p>
+                    </div>
+                </div>
+            </div>
+
+            <h6 class="fw-bold mb-3">
+                Markets Compared: ${data.markets_compared}
+            </h6>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Market</th>
+                            <th>District</th>
+                            <th>State</th>
+                            <th>Arrival Date</th>
+                            <th>Min Price</th>
+                            <th>Max Price</th>
+                            <th>Modal Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${data.markets.slice(0, 20).map(market => `
+                            <tr>
+                                <td>${market.market}</td>
+                                <td>${market.district}</td>
+                                <td>${market.state}</td>
+                                <td>${market.arrival_date}</td>
+                                <td>₹${Number(market.min_price).toLocaleString("en-IN")}</td>
+                                <td>₹${Number(market.max_price).toLocaleString("en-IN")}</td>
+                                <td class="fw-bold">₹${Number(market.modal_price).toLocaleString("en-IN")}</td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </div>
+            <small class="text-muted">
+                Showing the first 20 markets, sorted by modal price.
+                Prices are historical market data, not live prices or official MSP.
+            </small>
+        `;
+
+    } catch (error) {
+        console.error("Market comparison error:", error);
+        container.innerHTML =
+            '<p class="text-danger">Unable to compare market prices. Please try again.</p>';
+    }
+}
     async function loadSummary() {
         try {
             const response = await fetch("/api/market/summary");
