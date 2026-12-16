@@ -78,14 +78,25 @@ class MarketDataService:
             "arrival_date": df["arrival_date"].max().strftime("%Y-%m-%d"),
         }
     
-    def get_filter_options(self):
-        """Return all unique states and commodities in the dataset."""
+    
+    def get_filter_options(self, state=None):
+        """Return filter options, optionally limited to one state."""
         df = self.load_data()
 
+        if state:
+            df = df[
+                df["state"].str.casefold() == state.casefold()
+            ]
+
         return {
-            "states": sorted(df["state"].dropna().unique().tolist()),
+            "states": sorted(
+                self.load_data()["state"].dropna().unique().tolist()
+            ),
             "commodities": sorted(
-                df["commodity"].dropna().unique().tolist()
+                self.load_data()["commodity"].dropna().unique().tolist()
+            ),
+            "districts": sorted(
+                df["district"].dropna().unique().tolist()
             ),
         }
 
