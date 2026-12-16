@@ -144,6 +144,49 @@ class MarketDataService:
         df = df[
             df["commodity"].str.casefold() == commodity.casefold()
         ]
+   
+    def get_market_comparison(self, commodity):
+        """Compare the latest available price across markets."""
+        df = self.load_data()
+
+        df = df[
+            df["commodity"].str.casefold() == commodity.casefold()
+        ].copy()
+
+        if df.empty:
+            return None
+
+        # Keep the latest available record for each market.
+        df = df.sort_values("arrival_date", ascending=False)
+
+        df = df.drop_duplicates(
+            subset=["state", "district", "market"],
+            keep="first"
+        )
+
+        df["arrival_date"] = df["arrival_date"].dt.strftime("%Y-%m-%d")
+
+        df = df.sort_values("modal_price")
+
+        records = df[
+            [
+                "state",
+                "district",
+                "market",
+                "arrival_date",
+                "min_price",
+                "max_price",
+                "modal_price"
+            ]
+        ].to_dict(orient="records")
+
+        return {
+            "commodity": commodity,
+            "markets_compared": len(records),
+            "lowest_price": records[0],
+            "highest_price": records[-1],
+            "markets": records
+        }
 
         if df.empty:
             return None
