@@ -191,6 +191,29 @@
     <div id="commodityAnalysis" class="row g-3 mt-3">
     </div>
 </div>
+    
+<!-- Market Comparison -->
+<div class="content-card mt-4">
+    <h5 class="fw-bold mb-3">Market Price Comparison</h5>
+
+    <div class="row g-3 align-items-end">
+        <div class="col-md-8">
+            <label class="form-label">Select Commodity</label>
+            <select id="comparisonCommodity" class="form-select">
+                <option value="">Choose a commodity</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <button class="btn btn-success w-100"
+                    onclick="compareMarkets()">
+                Compare Markets
+            </button>
+        </div>
+    </div>
+
+    <div id="marketComparison" class="mt-4"></div>
+</div>
 
     <!-- Price Table -->
     <div class="content-card mt-4">
