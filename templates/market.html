@@ -462,6 +462,7 @@ async function loadFilters(state = "") {
         const stateSelect = document.getElementById("stateFilter");
         const commoditySelect = document.getElementById("commodityFilter");
         const districtSelect = document.getElementById("districtFilter");
+        const analysisSelect = document.getElementById("analysisCommodity");
 
         if (!state) {
             stateSelect.innerHTML = '<option value="">All States</option>';
@@ -476,13 +477,16 @@ async function loadFilters(state = "") {
 
         commoditySelect.innerHTML =
             '<option value="">All Commodities</option>';
+        analysisSelect.innerHTML =
+    '<option value="">Choose a commodity</option>';
 
-        data.commodities.forEach(item => {
-            const option = document.createElement("option");
-            option.value = item;
-            option.textContent = item;
-            commoditySelect.appendChild(option);
-        });
+data.commodities.forEach(item => {
+    const option = document.createElement("option");
+    option.value = item;
+    option.textContent = item;
+    analysisSelect.appendChild(option);
+});
+        
 
         districtSelect.innerHTML =
             '<option value="">All Districts</option>';
