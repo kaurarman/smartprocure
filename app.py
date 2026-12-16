@@ -11,6 +11,7 @@ from ml.ml_engine import MLEngine
 from seed_data import seed_database
 from services.recommender import recommend_centres
 from services.tts_service import build_voice_alert, synthesize_audio_file
+from services.market_data import MarketDataService
 
 
 def create_app(test_config: dict | None = None) -> Flask:
@@ -21,6 +22,7 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     db.init_app(app)
     ml_engine = MLEngine(Path(app.root_path))
+    market_service = MarketDataService(Path(app.root_path))
 
     with app.app_context():
         db.create_all()
@@ -92,6 +94,72 @@ def create_app(test_config: dict | None = None) -> Flask:
     def analytics_page():
         return render_template("analytics.html", msp_rates=Config.MSP_RATES)
 
+    
+    # ------------------------------------------------------------------
+    # REST API: Agricultural Market Data
+    # ------------------------------------------------------------------
+
+    @app.get("/api/market/summary")
+    def market_summary():
+        try:
+            return jsonify(market_service.get_summary())
+        except FileNotFoundError as exc:
+            return jsonify({"error": str(exc)}), 500
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 500
+
+    @app.get("/api/market-data")
+    def market_data():
+        state = request.args.get("state")
+        district = request.args.get("district")
+        commodity = request.args.get("commodity")
+
+        limit = request.args.get("limit", default=100, type=int)
+        offset = request.args.get("offset", default=0, type=int)
+
+        if limit is None or limit < 1 or limit > 500:
+            return jsonify({
+                "error": "limit must be between 1 and 500"
+            }), 400
+
+        if offset is None or offset < 0:
+            return jsonify({
+                "error": "offset must be zero or greater"
+            }), 400
+
+        try:
+            result = market_service.get_market_data(
+                state=state,
+                district=district,
+                commodity=commodity,
+                limit=limit,
+                offset=offset,
+            )
+            return jsonify(result)
+
+        except FileNotFoundError as exc:
+            return jsonify({"error": str(exc)}), 500
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 500
+
+    @app.get("/api/market-data/commodity/<path:commodity>")
+    def commodity_market_summary(commodity):
+        try:
+            result = market_service.get_commodity_summary(commodity)
+
+            if result is None:
+                return jsonify({
+                    "error": "Commodity not found"
+                }), 404
+
+            return jsonify(result)
+
+        except FileNotFoundError as exc:
+            return jsonify({"error": str(exc)}), 500
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 500
+
+    
     # ------------------------------------------------------------------
     # REST API: Health & Metadata
     # ------------------------------------------------------------------
