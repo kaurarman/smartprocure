@@ -397,9 +397,14 @@ async function loadFilters(state = "") {
     }
 }
 
-    document.getElementById("stateFilter").addEventListener("change", () => {
-        currentPage = 0;
-    });
+    document.getElementById("stateFilter").addEventListener("change", async () => {
+    currentPage = 0;
+
+    const selectedState =
+        document.getElementById("stateFilter").value;
+
+    await loadFilters(selectedState);
+});
 
     document.getElementById("commodityFilter").addEventListener("change", () => {
         currentPage = 0;
