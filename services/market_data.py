@@ -77,6 +77,17 @@ class MarketDataService:
             "commodities": int(df["commodity"].nunique()),
             "arrival_date": df["arrival_date"].max().strftime("%Y-%m-%d"),
         }
+    
+    def get_filter_options(self):
+        """Return all unique states and commodities in the dataset."""
+        df = self.load_data()
+
+        return {
+            "states": sorted(df["state"].dropna().unique().tolist()),
+            "commodities": sorted(
+                df["commodity"].dropna().unique().tolist()
+            ),
+        }
 
     def get_market_data(
         self,
