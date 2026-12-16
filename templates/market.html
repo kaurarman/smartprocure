@@ -244,6 +244,84 @@
     const PAGE_SIZE = 100;
     let currentPage = 0;
     let totalRecords = 0;
+    
+async function analyzeCommodity() {
+    const commodity = document.getElementById("analysisCommodity").value;
+    const resultDiv = document.getElementById("commodityAnalysis");
+
+    if (!commodity) {
+        resultDiv.innerHTML =
+            '<div class="col-12 text-warning">Please select a commodity.</div>';
+        return;
+    }
+
+    resultDiv.innerHTML =
+        '<div class="col-12 text-secondary">Analyzing market prices...</div>';
+
+    try {
+        const response = await fetch(
+            "/api/market-data/commodity/" + encodeURIComponent(commodity)
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Analysis failed");
+        }
+
+        const cards = [
+            {
+                label: "Markets Found",
+                value: Number(data.markets_found).toLocaleString("en-IN")
+            },
+            {
+                label: "Average Modal Price",
+                value: "₹" + Number(data.average_modal_price).toLocaleString("en-IN")
+            },
+            {
+                label: "Lowest Market Price",
+                value: "₹" + Number(data.minimum_market_price).toLocaleString("en-IN")
+            },
+            {
+                label: "Highest Market Price",
+                value: "₹" + Number(data.maximum_market_price).toLocaleString("en-IN")
+            }
+        ];
+
+        resultDiv.innerHTML = "";
+
+        cards.forEach(card => {
+            const column = document.createElement("div");
+            column.className = "col-md-3 col-6";
+
+            const box = document.createElement("div");
+            box.className = "card stat-card";
+
+            const label = document.createElement("div");
+            label.className = "text-secondary";
+            label.textContent = card.label;
+
+            const value = document.createElement("div");
+            value.className = "stat-value";
+            value.style.fontSize = "21px";
+            value.textContent = card.value;
+
+            box.appendChild(label);
+            box.appendChild(value);
+            column.appendChild(box);
+            resultDiv.appendChild(column);
+        });
+
+    } catch (error) {
+        resultDiv.innerHTML = "";
+
+        const message = document.createElement("div");
+        message.className = "col-12 text-danger";
+        message.textContent = error.message;
+
+        resultDiv.appendChild(message);
+    }
+}
 
     async function loadSummary() {
         try {
