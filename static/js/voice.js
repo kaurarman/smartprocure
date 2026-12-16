@@ -238,5 +238,3 @@ window.SmartVoice = (() => {
     stop,
   };
 })();
-Toast };
-})();
