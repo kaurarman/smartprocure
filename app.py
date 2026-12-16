@@ -163,12 +163,17 @@ def create_app(test_config: dict | None = None) -> Flask:
         except Exception as exc:
             return jsonify({"error": str(exc)}), 500
     
+    
     @app.get("/api/market/filter-options")
     def market_filter_options():
         try:
-            return jsonify(market_service.get_filter_options())
+            state = request.args.get("state")
+            return jsonify(
+                market_service.get_filter_options(state=state)
+            )
         except Exception as exc:
             return jsonify({"error": str(exc)}), 500
+
 
     
     # ------------------------------------------------------------------
