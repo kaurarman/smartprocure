@@ -167,6 +167,30 @@
 
         </div>
     </div>
+    
+<!-- Commodity Price Analysis -->
+<div class="content-card mt-4">
+    <h5 class="fw-bold mb-3">Commodity Price Analysis</h5>
+
+    <div class="row g-3 align-items-end">
+        <div class="col-md-8">
+            <label class="form-label">Select Commodity</label>
+            <select id="analysisCommodity" class="form-select">
+                <option value="">Choose a commodity</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <button class="btn btn-success w-100"
+                    onclick="analyzeCommodity()">
+                Analyze Price
+            </button>
+        </div>
+    </div>
+
+    <div id="commodityAnalysis" class="row g-3 mt-3">
+    </div>
+</div>
 
     <!-- Price Table -->
     <div class="content-card mt-4">
