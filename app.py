@@ -178,10 +178,10 @@ def create_app(test_config: dict | None = None) -> Flask:
         try:
             result = market_service.get_market_comparison(commodity)
 
-        if result is None:
-            return jsonify({"error": "Commodity not found"}), 404
+            if result is None:
+                return jsonify({"error": "Commodity not found"}), 404
 
-        return jsonify(result)
+            return jsonify(result)
 
         except Exception as exc:
             return jsonify({"error": str(exc)}), 500
