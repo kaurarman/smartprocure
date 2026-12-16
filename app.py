@@ -94,6 +94,10 @@ def create_app(test_config: dict | None = None) -> Flask:
     def analytics_page():
         return render_template("analytics.html", msp_rates=Config.MSP_RATES)
 
+    @app.get("/market")
+    def market_page():
+        return render_template("market.html")
+
     
     # ------------------------------------------------------------------
     # REST API: Agricultural Market Data
