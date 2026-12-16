@@ -1,7 +1,8 @@
 
 /**
  * SmartProcure Multilingual Voice & Toast Helper
- * Supports Web Speech API + Flask /api/tts MP3 synthesis.
+ * English/Hindi: Browser speech when exact voice is available, otherwise gTTS.
+ * Marathi/Punjabi: Backend gTTS only.
  * Ensures only ONE voice plays at a time.
  */
 
@@ -28,7 +29,7 @@ window.SmartVoice = (() => {
   }
 
   function stopCurrentVoice() {
-    // Invalidate any pending API response
+    // Invalidate all pending requests
     requestId++;
 
     // Stop browser speech
@@ -36,7 +37,7 @@ window.SmartVoice = (() => {
       window.speechSynthesis.cancel();
     }
 
-    // Stop MP3 audio
+    // Stop existing MP3
     if (currentAudio) {
       currentAudio.pause();
       currentAudio.currentTime = 0;
@@ -70,12 +71,10 @@ window.SmartVoice = (() => {
   async function speak(text, langOverride = null) {
     if (!text) return;
 
-    // Stop everything before starting another voice
+    // Stop every previous voice before starting
     stopCurrentVoice();
 
-    // Identify this particular speech request
     const myRequestId = requestId;
-
     const lang = langOverride || getLang();
     const speechCode = SPEECH_CODES[lang] || "hi-IN";
 
@@ -84,13 +83,17 @@ window.SmartVoice = (() => {
     const banner = document.getElementById("voiceTranscriptText");
     if (banner) banner.textContent = text;
 
-    // 1. Try browser speech synthesis
-    if ("speechSynthesis" in window) {
+    // Browser speech is permitted ONLY for English and Hindi
+    if (
+      (lang === "en" || lang === "hi") &&
+      "speechSynthesis" in window
+    ) {
       try {
         const voices = window.speechSynthesis.getVoices() || [];
 
-        const matched = voices.find((v) =>
-          v.lang.toLowerCase().startsWith(lang.toLowerCase())
+        const matched = voices.find(
+          (voice) =>
+            voice.lang.toLowerCase() === speechCode.toLowerCase()
         );
 
         if (matched) {
@@ -118,18 +121,20 @@ window.SmartVoice = (() => {
           window.speechSynthesis.speak(utter);
           return;
         }
-      } catch (e) {
-        console.warn("Browser speech unavailable:", e);
+      } catch (error) {
+        console.warn("Browser speech unavailable:", error);
       }
     }
 
-    // 2. Use backend gTTS MP3
+    // Marathi, Punjabi, and browser fallback use backend gTTS
     try {
       const resp = await fetch("/api/tts", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({
-          text,
+          text: text,
           language: lang,
         }),
       });
@@ -140,46 +145,56 @@ window.SmartVoice = (() => {
 
       const data = await resp.json();
 
-      // Ignore outdated API responses
+      // Ignore an outdated response
       if (myRequestId !== requestId) return;
 
-      if (data.audio_url) {
-        const audio = new Audio(data.audio_url);
-        currentAudio = audio;
-
-        audio.onended = () => {
-          if (myRequestId === requestId) {
-            currentAudio = null;
-            setStatus("Voice Ready");
-          }
-        };
-
-        audio.onerror = () => {
-          if (myRequestId === requestId) {
-            currentAudio = null;
-            setStatus("Voice Ready");
-          }
-        };
-
-        await audio.play();
-        return;
+      if (!data.audio_url) {
+        throw new Error("No audio URL returned by server");
       }
-    } catch (e) {
-      console.error("Voice playback error:", e);
-    }
 
-    if (myRequestId === requestId) {
-      setStatus("Voice Ready");
+      const audio = new Audio(data.audio_url);
+      currentAudio = audio;
+
+      audio.onended = () => {
+        if (myRequestId === requestId) {
+          currentAudio = null;
+          setStatus("Voice Ready");
+        }
+      };
+
+      audio.onerror = () => {
+        if (myRequestId === requestId) {
+          currentAudio = null;
+          setStatus("Voice Ready");
+        }
+      };
+
+      await audio.play();
+
+    } catch (error) {
+      console.error("Voice playback error:", error);
+
+      if (myRequestId === requestId) {
+        currentAudio = null;
+        currentUtterance = null;
+        setStatus("Voice Ready");
+      }
     }
   }
 
   async function speakEvent(payload) {
+    // Stop current playback and invalidate older alert requests
+    stopCurrentVoice();
+
+    const myRequestId = requestId;
     const lang = payload.language || getLang();
 
     try {
       const resp = await fetch("/api/tts/alert-text", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({
           ...payload,
           language: lang,
@@ -192,12 +207,20 @@ window.SmartVoice = (() => {
 
       const data = await resp.json();
 
+      // Do not play an older alert
+      if (myRequestId !== requestId) return "";
+
       if (data.text) {
         await speak(data.text, lang);
         return data.text;
       }
-    } catch (e) {
-      showToast("Could not generate voice alert", "warning");
+
+    } catch (error) {
+      console.error("Voice alert error:", error);
+
+      if (myRequestId === requestId) {
+        showToast("Could not generate voice alert", "warning");
+      }
     }
 
     return "";
