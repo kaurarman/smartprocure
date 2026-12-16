@@ -338,38 +338,64 @@
         loadMarketData();
     }
 
-    async function loadFilters() {
-        try {
-            const response = await fetch("/api/market/filter-options");
+    
+async function loadFilters(state = "") {
+    try {
+        const params = new URLSearchParams();
 
-            if (!response.ok) {
-                throw new Error("Unable to load filter options");
-            }
+        if (state) {
+            params.append("state", state);
+        }
 
-            const data = await response.json();
+        const response = await fetch(
+            "/api/market/filter-options?" + params
+        );
 
-            const stateSelect = document.getElementById("stateFilter");
-            const commoditySelect = document.getElementById("commodityFilter");
+        if (!response.ok) {
+            throw new Error("Unable to load filter options");
+        }
 
-            data.states.forEach(state => {
+        const data = await response.json();
+
+        const stateSelect = document.getElementById("stateFilter");
+        const commoditySelect = document.getElementById("commodityFilter");
+        const districtSelect = document.getElementById("districtFilter");
+
+        if (!state) {
+            stateSelect.innerHTML = '<option value="">All States</option>';
+
+            data.states.forEach(item => {
                 const option = document.createElement("option");
-                option.value = state;
-                option.textContent = state;
+                option.value = item;
+                option.textContent = item;
                 stateSelect.appendChild(option);
             });
-
-            data.commodities.forEach(commodity => {
-                const option = document.createElement("option");
-                option.value = commodity;
-                option.textContent = commodity;
-                commoditySelect.appendChild(option);
-            });
-
-        } catch (error) {
-            console.error("Filter loading error:", error);
         }
-    }
 
+        commoditySelect.innerHTML =
+            '<option value="">All Commodities</option>';
+
+        data.commodities.forEach(item => {
+            const option = document.createElement("option");
+            option.value = item;
+            option.textContent = item;
+            commoditySelect.appendChild(option);
+        });
+
+        districtSelect.innerHTML =
+            '<option value="">All Districts</option>';
+
+        data.districts.forEach(item => {
+            const option = document.createElement("option");
+            option.value = item;
+            option.textContent = item;
+            districtSelect.appendChild(option);
+        });
+
+    } catch (error) {
+        console.error("Filter loading error:", error);
+    }
+}
 
     document.getElementById("stateFilter").addEventListener("change", () => {
         currentPage = 0;
