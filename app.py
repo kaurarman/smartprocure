@@ -173,7 +173,18 @@ def create_app(test_config: dict | None = None) -> Flask:
             )
         except Exception as exc:
             return jsonify({"error": str(exc)}), 500
+    @app.get("/api/market-data/compare/<path:commodity>")
+    def compare_market_prices(commodity):
+        try:
+            result = market_service.get_market_comparison(commodity)
 
+        if result is None:
+            return jsonify({"error": "Commodity not found"}), 404
+
+        return jsonify(result)
+
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 500
 
     
     # ------------------------------------------------------------------
