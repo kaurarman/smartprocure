@@ -41,24 +41,24 @@ class Farmer(db.Model):
     payments = db.relationship("Payment", back_populates="farmer", cascade="all, delete-orphan")
 
     def to_dict(self) -> dict:
-    return {
-        "id": self.id,
-        "name": self.name,
-        "phone": self.phone,
-        "village": self.village,
-        "district": self.district,
-        "state": self.state,
-        "preferred_language": self.preferred_language,
-        "lat": self.lat,
-        "lng": self.lng,
-        "kisan_id": self.kisan_id,
-        "full_address": self.full_address,
-        "landholding_area": self.landholding_area,
-        "landholding_unit": self.landholding_unit,
-        "land_ownership_type": self.land_ownership_type,
-        "crops": [crop.to_dict() for crop in self.crops],
-        "created_at": self.created_at.isoformat() if self.created_at else None,
-    }
+        return {
+            "id": self.id,
+            "name": self.name,
+            "phone": self.phone,
+            "village": self.village,
+            "district": self.district,
+            "state": self.state,
+            "preferred_language": self.preferred_language,
+            "lat": self.lat,
+            "lng": self.lng,
+            "kisan_id": self.kisan_id,
+            "full_address": self.full_address,
+            "landholding_area": self.landholding_area,
+            "landholding_unit": self.landholding_unit,
+            "land_ownership_type": self.land_ownership_type,
+            "crops": [crop.to_dict() for crop in self.crops],
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
 class FarmerCrop(db.Model):
     __tablename__ = "farmer_crops"
 
