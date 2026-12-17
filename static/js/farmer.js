@@ -386,6 +386,49 @@
     initMap();
     await loadFarmers();
 
+    
+// Add Another Crop functionality
+const cropsContainer = document.getElementById("farmerCropsContainer");
+const addCropBtn = document.getElementById("addCropBtn");
+
+if (addCropBtn && cropsContainer) {
+  addCropBtn.addEventListener("click", () => {
+    const row = document.createElement("div");
+
+    row.className = "row g-2 mb-2 farmer-crop-row";
+
+    row.innerHTML = `
+      <div class="col-5">
+        <input type="text"
+          class="form-control form-control-sm"
+          name="crop_name[]"
+          placeholder="Crop Name">
+      </div>
+
+      <div class="col-4">
+        <input type="number"
+          min="0.01"
+          step="0.01"
+          class="form-control form-control-sm"
+          name="cultivated_area[]"
+          placeholder="Area">
+      </div>
+
+      <div class="col-3">
+        <select class="form-select form-select-sm"
+          name="area_unit[]">
+          <option value="acres">Acres</option>
+          <option value="hectares">Hectares</option>
+          <option value="bigha">Bigha</option>
+        </select>
+      </div>
+    `;
+
+    cropsContainer.appendChild(row);
+  });
+}
+
+
     document.getElementById("farmerSelect").addEventListener("change", async (e) => {
       selectedFarmer = farmers.find((f) => f.id === Number(e.target.value)) || null;
       if (selectedFarmer) {
