@@ -39,46 +39,124 @@
           </h2>
           <div id="newFarmerCollapse" class="accordion-collapse collapse">
             <div class="accordion-body">
-              <form id="registerFarmerForm" class="row g-2">
-                <div class="col-md-6">
-                  <input type="text" class="form-control form-control-sm" name="name" placeholder="Farmer Name" required />
-                </div>
-                <div class="col-md-6">
-                  <input type="text" class="form-control form-control-sm" name="phone" placeholder="Mobile Number" required />
-                </div>
-                <div class="col-md-6">
-                  <input type="text" class="form-control form-control-sm" name="village" placeholder="Village" required />
-                </div>
-                <div class="col-md-6">
-                  <input type="text" class="form-control form-control-sm" name="district" placeholder="District (e.g. Indore)" value="Indore" required />
-                </div>
-                <div class="col-md-4">
-                  <select class="form-select form-select-sm" name="preferred_language">
-                    <option value="hi">Hindi</option>
-                    <option value="en">English</option>
-                    <option value="mr">Marathi</option>
-                    <option value="pa">Punjabi</option>
-                  </select>
-                </div>
-               <div class="col-12">
-    <button type="button" id="getCurrentLocationBtn"
-            class="btn btn-outline-success btn-sm w-100">
-        <i class="bi bi-geo-alt-fill me-1"></i>
-        Use My Current Location
+              
+<form id="registerFarmerForm" class="row g-2">
+
+  <div class="col-md-6">
+    <input type="text" class="form-control form-control-sm"
+      name="name" placeholder="Farmer Name" required />
+  </div>
+
+  <div class="col-md-6">
+    <input type="tel" class="form-control form-control-sm"
+      name="phone" placeholder="Mobile Number" required />
+  </div>
+
+  <div class="col-md-6">
+    <input type="text" class="form-control form-control-sm"
+      name="village" placeholder="Village" required />
+  </div>
+
+  <div class="col-md-6">
+    <input type="text" class="form-control form-control-sm"
+      name="district" placeholder="District" required />
+  </div>
+
+  <div class="col-md-6">
+    <input type="text" class="form-control form-control-sm"
+      name="state" value="Madhya Pradesh" placeholder="State" required />
+  </div>
+
+  <div class="col-md-6">
+    <select class="form-select form-select-sm" name="preferred_language">
+      <option value="hi">Hindi</option>
+      <option value="en">English</option>
+      <option value="mr">Marathi</option>
+      <option value="pa">Punjabi</option>
+    </select>
+  </div>
+
+  <div class="col-12">
+    <textarea class="form-control form-control-sm"
+      name="full_address" placeholder="Full Address"></textarea>
+  </div>
+
+  <div class="col-md-4">
+    <input type="number" step="0.01" min="0"
+      class="form-control form-control-sm"
+      name="landholding_area" placeholder="Total Land Area" />
+  </div>
+
+  <div class="col-md-4">
+    <select class="form-select form-select-sm" name="landholding_unit">
+      <option value="acres">Acres</option>
+      <option value="hectares">Hectares</option>
+      <option value="bigha">Bigha</option>
+    </select>
+  </div>
+
+  <div class="col-md-4">
+    <select class="form-select form-select-sm" name="land_ownership_type">
+      <option value="">Ownership Type</option>
+      <option value="Owned">Owned</option>
+      <option value="Leased">Leased</option>
+      <option value="Shared">Shared</option>
+    </select>
+  </div>
+
+  <div class="col-12">
+    <label class="form-label small fw-semibold">Crop Details</label>
+    <div id="farmerCropsContainer">
+      <div class="row g-2 mb-2 farmer-crop-row">
+        <div class="col-5">
+          <input type="text" class="form-control form-control-sm"
+            name="crop_name[]" placeholder="Crop Name" />
+        </div>
+        <div class="col-4">
+          <input type="number" min="0.01" step="0.01"
+            class="form-control form-control-sm"
+            name="cultivated_area[]" placeholder="Area" />
+        </div>
+        <div class="col-3">
+          <select class="form-select form-select-sm" name="area_unit[]">
+            <option value="acres">Acres</option>
+            <option value="hectares">Hectares</option>
+            <option value="bigha">Bigha</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" id="addCropBtn"
+      class="btn btn-outline-success btn-sm">
+      + Add Another Crop
     </button>
+  </div>
 
-    <p id="locationStatus" class="small text-muted mt-2 mb-0">
-        Please detect your location before saving your profile.
-    </p>
-</div>
+  <div class="col-12">
+    <div class="row g-2">
+      <div class="col-6">
+        <input type="number" step="0.0001"
+          class="form-control form-control-sm"
+          name="lat" value="22.7650" placeholder="Latitude" />
+      </div>
+      <div class="col-6">
+        <input type="number" step="0.0001"
+          class="form-control form-control-sm"
+          name="lng" value="75.8850" placeholder="Longitude" />
+      </div>
+    </div>
+  </div>
 
-<!-- Coordinates are captured automatically -->
-<input type="hidden" name="lat" id="farmerLat">
-<input type="hidden" name="lng" id="farmerLng">
-                <div class="col-12">
-                  <button type="submit" class="btn btn-success btn-sm w-100 fw-semibold">Save Farmer Profile</button>
-                </div>
-              </form>
+  <div class="col-12">
+    <button type="submit"
+      class="btn btn-success btn-sm w-100 fw-semibold">
+      Save Farmer Profile
+    </button>
+  </div>
+
+</form>
+
             </div>
           </div>
         </div>
