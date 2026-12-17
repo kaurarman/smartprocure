@@ -399,21 +399,7 @@
 
     document.getElementById("registerFarmerForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const fd = new FormData(e.target);
-      const payload = Object.fromEntries(fd.entries());
-      const res = await fetch("/api/farmers", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        window.SmartVoice.showToast(data.error || "Registration failed", "danger");
-        return;
-      }
-      window.SmartVoice.showToast(`Welcome ${data.farmer.name}!`, "success");
-      e.target.reset();
-      await loadFarmers(data.farmer.id);
+      registerFarmerForm
     });
 
     document.getElementById("recommendForm").addEventListener("submit", (e) => {
