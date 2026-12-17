@@ -6,7 +6,17 @@ from flask import Flask, jsonify, render_template, request
 from sqlalchemy import func
 
 from config import Config
-from database import Centre, Farmer, HistoricalQueueLog, Payment, Procurement, Token, db, utc_now
+from database import (
+    Centre,
+    Farmer,
+    FarmerCrop,
+    HistoricalQueueLog,
+    Payment,
+    Procurement,
+    Token,
+    db,
+    utc_now
+)
 from ml.ml_engine import MLEngine
 from seed_data import seed_database
 from services.recommender import recommend_centres
