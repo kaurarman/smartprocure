@@ -24,6 +24,16 @@ class Farmer(db.Model):
     lat = db.Column(db.Float, nullable=False)
     lng = db.Column(db.Float, nullable=False)
     kisan_id = db.Column(db.String(40), nullable=False, unique=True)
+    full_address = db.Column(db.Text, nullable=True)
+    landholding_area = db.Column(db.Float, nullable=True)
+    landholding_unit = db.Column(db.String(20), nullable=True)
+    land_ownership_type = db.Column(db.String(40), nullable=True)
+
+    crops = db.relationship(
+        "FarmerCrop",
+        back_populates="farmer",
+        cascade="all, delete-orphan"
+    )
     created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
 
     tokens = db.relationship("Token", back_populates="farmer", cascade="all, delete-orphan")
@@ -31,20 +41,46 @@ class Farmer(db.Model):
     payments = db.relationship("Payment", back_populates="farmer", cascade="all, delete-orphan")
 
     def to_dict(self) -> dict:
+    return {
+        "id": self.id,
+        "name": self.name,
+        "phone": self.phone,
+        "village": self.village,
+        "district": self.district,
+        "state": self.state,
+        "preferred_language": self.preferred_language,
+        "lat": self.lat,
+        "lng": self.lng,
+        "kisan_id": self.kisan_id,
+        "full_address": self.full_address,
+        "landholding_area": self.landholding_area,
+        "landholding_unit": self.landholding_unit,
+        "land_ownership_type": self.land_ownership_type,
+        "crops": [crop.to_dict() for crop in self.crops],
+        "created_at": self.created_at.isoformat() if self.created_at else None,
+    }
+class FarmerCrop(db.Model):
+    __tablename__ = "farmer_crops"
+
+    id = db.Column(db.Integer, primary_key=True)
+    farmer_id = db.Column(
+        db.Integer,
+        db.ForeignKey("farmers.id"),
+        nullable=False
+    )
+    crop_name = db.Column(db.String(100), nullable=False)
+    cultivated_area = db.Column(db.Float, nullable=False)
+    area_unit = db.Column(db.String(20), nullable=False, default="acres")
+
+    farmer = db.relationship("Farmer", back_populates="crops")
+
+    def to_dict(self):
         return {
             "id": self.id,
-            "name": self.name,
-            "phone": self.phone,
-            "village": self.village,
-            "district": self.district,
-            "state": self.state,
-            "preferred_language": self.preferred_language,
-            "lat": self.lat,
-            "lng": self.lng,
-            "kisan_id": self.kisan_id,
-            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "crop_name": self.crop_name,
+            "cultivated_area": self.cultivated_area,
+            "area_unit": self.area_unit
         }
-
 
 class Centre(db.Model):
     __tablename__ = "centres"
