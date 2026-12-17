@@ -223,34 +223,114 @@ def create_app(test_config: dict | None = None) -> Flask:
         farmers = Farmer.query.order_by(Farmer.id.desc()).all()
         return jsonify([f.to_dict() for f in farmers])
 
+    
     @app.post("/api/farmers")
     def register_farmer():
         payload = request.get_json(silent=True) or {}
+
         required = ["name", "phone", "village", "district"]
-        missing = [field for field in required if not str(payload.get(field, "")).strip()]
+        missing = [
+            field for field in required
+            if not str(payload.get(field, "")).strip()
+        ]
+
         if missing:
-            return jsonify({"error": f"Missing required fields: {', '.join(missing)}"}), 400
+            return jsonify({
+                "error": f"Missing required fields: {', '.join(missing)}"
+            }), 400
 
         phone = str(payload["phone"]).strip()
+
         existing = Farmer.query.filter_by(phone=phone).first()
         if existing:
-            return jsonify({"farmer": existing.to_dict(), "existing": True}), 200
+            return jsonify({
+                "farmer": existing.to_dict(),
+                "existing": True
+            }), 200
 
-        count = Farmer.query.count() + 10426
-        farmer = Farmer(
-            name=str(payload["name"]).strip(),
-            phone=phone,
-            village=str(payload["village"]).strip(),
-            district=str(payload["district"]).strip(),
-            state=str(payload.get("state", "Madhya Pradesh")).strip(),
-            preferred_language=str(payload.get("preferred_language", "hi")).strip(),
-            lat=float(payload.get("lat", 22.7196)),
-            lng=float(payload.get("lng", 75.8577)),
-            kisan_id=str(payload.get("kisan_id") or f"KISAN-MP-{count}"),
-        )
-        db.session.add(farmer)
-        db.session.commit()
-        return jsonify({"farmer": farmer.to_dict(), "existing": False}), 201
+        crops = payload.get("crops", [])
+
+        if not isinstance(crops, list):
+            return jsonify({"error": "crops must be a list"}), 400
+
+        try:
+            farmer_count = Farmer.query.count() + 10426
+
+            farmer = Farmer(
+                name=str(payload["name"]).strip(),
+                phone=phone,
+                village=str(payload["village"]).strip(),
+                district=str(payload["district"]).strip(),
+                state=str(payload.get("state") or "Madhya Pradesh").strip(),
+                preferred_language=str(
+                    payload.get("preferred_language") or "hi"
+                ).strip(),
+                lat=float(payload.get("lat", 22.7196)),
+                lng=float(payload.get("lng", 75.8577)),
+                kisan_id=str(
+                    payload.get("kisan_id") or f"KISAN-MP-{farmer_count}"
+                ),
+                full_address=str(
+                    payload.get("full_address") or ""
+                ).strip() or None,
+                landholding_area=(
+                    float(payload["landholding_area"])
+                    if payload.get("landholding_area") not in (None, "")
+                    else None
+                ),
+                landholding_unit=str(
+                    payload.get("landholding_unit") or ""
+                ).strip() or None,
+                land_ownership_type=str(
+                    payload.get("land_ownership_type") or ""
+                ).strip() or None,
+            )
+
+            for crop in crops:
+                if not isinstance(crop, dict):
+                    raise ValueError("Each crop must be an object")
+
+                crop_name = str(crop.get("crop_name") or "").strip()
+                cultivated_area = crop.get("cultivated_area")
+
+                if not crop_name or cultivated_area in (None, ""):
+                    raise ValueError(
+                        "Each crop requires crop_name and cultivated_area"
+                    )
+
+                area = float(cultivated_area)
+
+                if area <= 0:
+                    raise ValueError(
+                        "Cultivated area must be greater than zero"
+                    )
+
+                farmer.crops.append(
+                    FarmerCrop(
+                        crop_name=crop_name,
+                        cultivated_area=area,
+                        area_unit=str(
+                            crop.get("area_unit") or "acres"
+                        ).strip()
+                    )
+                )
+
+            db.session.add(farmer)
+            db.session.commit()
+
+            return jsonify({
+                "farmer": farmer.to_dict(),
+                "existing": False
+            }), 201
+
+        except (TypeError, ValueError) as exc:
+            db.session.rollback()
+            return jsonify({"error": str(exc)}), 400
+
+        except Exception:
+            db.session.rollback()
+            raise
+
 
     # ------------------------------------------------------------------
     # REST API: Centres & Smart Recommendation
