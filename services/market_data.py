@@ -140,7 +140,9 @@ class MarketDataService:
 
     def get_commodity_summary(self, commodity):
         df = self.load_data()
-
+        print("Requested commodity:", repr(commodity))
+        print("Available Wheat values:",
+            df[df["commodity"].str.contains("wheat", case=False, na=False)]["commodity"].unique())
         df = df[
             df["commodity"].str.casefold() == commodity.casefold()
         ]
