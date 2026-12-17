@@ -27,15 +27,20 @@ class MarketDataService:
             / "smartprocure_agricultural_market_data_cleaned.csv"
         )
 
+    
     def load_data(self):
-        """Load and validate the agricultural market CSV."""
+        """Load and validate agricultural market data from ZIP."""
 
-        if not self.data_path.exists():
+        zip_path = self.data_path.with_name(
+            "smartprocure_agricultural_market_data_cleaned-compressed.zip"
+        )
+
+        if not zip_path.exists():
             raise FileNotFoundError(
-                f"Market dataset not found: {self.data_path}"
+            f"Market dataset ZIP not found: {zip_path}"
             )
 
-        df = pd.read_csv(self.data_path)
+        df = pd.read_csv(zip_path, compression="zip")
 
         missing_columns = [
             col for col in REQUIRED_COLUMNS
@@ -65,6 +70,7 @@ class MarketDataService:
         df = df.dropna(subset=REQUIRED_COLUMNS)
 
         return df
+
 
     def get_summary(self):
         df = self.load_data()
